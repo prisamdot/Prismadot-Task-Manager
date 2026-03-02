@@ -1,0 +1,5 @@
+{
+  "name": "Prisma Task UI",
+  "description": "A professional, internal task management dashboard inspired by Jira for teams. It allows creating, assigning, and tracking tasks through various statuses in a visual Kanban board. Features include filtering by project and assignee.",
+  "requestFramePermissions": []
+}
