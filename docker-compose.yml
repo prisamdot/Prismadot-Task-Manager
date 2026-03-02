@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: taskmanager_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: task_manager_db
+      MYSQL_USER: taskuser
+      MYSQL_PASSWORD: taskpass123
+    ports:
+      - "3307:3306"  # Using 3307 to avoid conflicts
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./api/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    command: --default-authentication-plugin=mysql_native_password --sql_mode=""
+
+  # Task Manager Application
+  taskmanager:
+    build: .
+    container_name: taskmanager_app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"  # Backend API and Frontend served from same container
+    depends_on:
+      - mysql
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=task_manager_db
+      - DB_USER=taskuser
+      - DB_PASS=taskpass123
+    volumes:
+      # Mount config file to override database settings
+      - ./docker-config.php:/var/www/html/config.php
+
+volumes:
+  mysql_data:
+    driver: local
